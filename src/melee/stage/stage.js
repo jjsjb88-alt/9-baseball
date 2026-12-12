@@ -1105,6 +1105,11 @@ export class MeleeStage {
       case 'impactFrame':
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
+      case 'approvedNine':
+        // Visual-only authored scene; not a state cue. Skip discards it and
+        // the owning Battle component clears the overlay on completion.
+        this.onCue(c);
+        return;
       case 'finisherCutIn':
         this.onCue(c);
         return;

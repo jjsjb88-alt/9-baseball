@@ -12,6 +12,8 @@ import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { compileTurn } from '../stage/timeline.js';
 import { HERO_NINE_TRANSITIONS } from '../stage/hero-nine-choreography.js';
+import { withApprovedNineCinematic } from '../stage/approved-nine-cinematic.js';
+import ApprovedNineCinematic from './ApprovedNineCinematic.jsx';
 import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
@@ -81,6 +83,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
   const [cutInPhase, setCutInPhase] = useState(null);
+  const [approvedNineCue, setApprovedNineCue] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
   const [speed, setSpeed] = useState(1);
@@ -162,7 +165,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
-    if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
+    if (c.type === 'approvedNine') setApprovedNineCue(c.frame == null ? null : { frame: c.frame, order: c.order, zone: c.zone });
+    else if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
     else if (c.type === 'label') {
       const id = ++labelId.current;
       setLabels((l) => [...l.slice(-5), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
@@ -385,12 +389,15 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const { state, events } = outcome;
     if (!practice) largestHit.current = worstContact(largestHit.current, battle, outcome);
     setInspected(null);
-    const script = compileTurn(events, {
+    const rawScript = compileTurn(events, {
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       exchangeMoves: nineReview && fighter === 'hero' ? HERO_NINE_TRANSITIONS : stageRef.current?.heroArt?.exchangeMoves,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
     });
+    const script = nineReview && fighter === 'hero'
+      ? withApprovedNineCinematic(rawScript, events, { reducedMotion }) : rawScript;
+    setApprovedNineCue(null);
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
     if (!practice && state.phase === 'lost') onDefeat?.(state);
@@ -409,6 +416,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setPlan(emptyPlan());
     setShownHp(null);
     setCutInPhase(null);
+    setApprovedNineCue(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) {
@@ -438,6 +446,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setInspected(null);
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     setPracticeReport(null);
+    setApprovedNineCue(null);
     stageRef.current?.showState(b, { snap: true });
   };
 
@@ -590,9 +599,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${nineReview ? ' is-nine-review' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
+      {nineReview && <ApprovedNineCinematic cue={approvedNineCue} />}
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
