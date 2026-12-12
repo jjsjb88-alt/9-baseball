@@ -32,7 +32,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
     return <App encounterAssets={{ ...assets, encounter: buildExchangeReview(assets.encounter, length, riposte ?? undefined) }}
       fighter={fighter} startDistance={nine || riposte ? 'close' : distance} seedInput={18}
       expeditionDeck={riposte ? RIPOSTE_REVIEW_DECK : complete ? NINE_ZONE_REVIEW_DECK : EXCHANGE_REVIEW_DECK}
-      prepareBattle={complete ? prepareNineZoneReview : undefined}
+      prepareBattle={complete ? prepareNineZoneReview : undefined} nineReview={nine}
       runMods={riposte ? { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') } : undefined}
       onExit={() => setFight(false)} exitLabel="검수 선택" />;
   }
