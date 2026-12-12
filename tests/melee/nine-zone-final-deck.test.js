@@ -9,6 +9,7 @@ import {
   NINE_ZONE_REVIEW_ENERGY, NINE_ZONE_REVIEW_ORDER, prepareNineZoneReview,
 } from '../../src/melee/campaign/exchange-review.js';
 import { defenseBeats } from '../../src/melee/stage/defense-flow.js';
+import { HERO_NINE_TRANSITIONS } from '../../src/melee/stage/hero-nine-choreography.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const enemy = createEncounter(ENEMIES['ASH-E02'], manifest, display['ASH-E02']);
@@ -74,6 +75,27 @@ describe('actual engine nine-zone hero review', () => {
     for (const type of ['contact', 'ordnance', 'hp']) {
       expect(cues(reduced, type)).toEqual(cues(timeline, type));
     }
+  });
+
+  it('uses real authored hero mastery cels between actual shots, without altering contact or damage timing', () => {
+    const battle = prepareNineZoneReview(newBattle(NINE_ZONE_REVIEW_DECK));
+    const { events } = commitTurn(battle, nineCards(battle));
+    const base = compileTurn(events);
+    const art = compileTurn(events, { exchangeMoves: HERO_NINE_TRANSITIONS });
+    const keyPoses = cues(art, 'pose').filter((c) =>
+      c.actor === 'hero' && c.pose.startsWith('hero-mastery-'));
+    expect(keyPoses.length).toBeGreaterThanOrEqual(9);
+    expect(new Set(keyPoses.map((cue) => cue.pose.split('-').slice(0, 4).join('-'))).size).toBeGreaterThanOrEqual(2);
+    for (const type of ['contact', 'ordnance', 'hp', 'phase']) {
+      expect(cues(art, type)).toEqual(cues(base, type));
+    }
+    for (const contact of cues(art, 'contact')) {
+      // The final ward is still the actual sprite socket at projectile impact;
+      // mastery keyposes may animate anticipation but never steal contact.
+      expect(cues(art, 'pose').filter((c) => c.actor === 'hero' && c.t <= contact.t).at(-1)?.pose)
+        .toBe(`hero-ward-${contact.zone}`);
+    }
+    expect(cues(art, 'afterimage').some((c) => c.actor === 'hero')).toBe(true);
   });
 
   it('does not award the nine-zone crown if the player covers only two rows', () => {
