@@ -1,0 +1,60 @@
+{
+  "title": "Final deck: nine-zone parry sequence",
+  "status": "USER_APPROVED_VISUAL_REFERENCE_ENGINE_CINEMATIC_QA",
+  "approvedSource": {
+    "path": "assets/melee/final-nine/approved-nine-original.gif",
+    "format": "GIF",
+    "frames": 16,
+    "frameSize": [
+      409,
+      229
+    ],
+    "durationPerFrameMs": 110,
+    "sha256": "018fdd13a052203e4fb0936d7e685ec589916852d9891a08c0705bffb5b628c9",
+    "note": "The author approved this full-scene 16-frame sequence. Do not replace it with a low-detail procedural character render."
+  },
+  "runtimeAtlas": {
+    "path": "assets/melee/final-nine/approved-nine-atlas.webp",
+    "format": "WEBP_LOSSLESS",
+    "columns": 4,
+    "rows": 4,
+    "dimensions": [
+      1636,
+      916
+    ],
+    "cell": [
+      409,
+      229
+    ],
+    "sha256": "2ebdbcfb572c2e493305029e32ddc8a6b7e398c14b14de506c534750d47313fa",
+    "pixelCheck": "16 of 16 cells bit-identical RGB pixels to the corresponding GIF decoded frames (PIL ImageChops)."
+  },
+  "mapping": {
+    "0": "9-zone intro / planning frame",
+    "1": "enemy release / defensive reaction",
+    "2-10": "each frame triggered at one distinct real engine contact, contacts 1 through 9",
+    "11-15": "visual-only follow-through after the ninth actual catch",
+    "none": "fade/hide at sequence end"
+  },
+  "gameIntegration": {
+    "entry": "/melee.html?exchange=9&fighter=hero",
+    "eligible": "nine actual consecutively guarded/parried different zones, no hit/cancel/interrupt/enemyPhase",
+    "failedDefense": "native renderer keeps damage and does not show approved victory scene",
+    "reducer": "disabled for prefers-reduced-motion",
+    "sourceFiles": [
+      "src/melee/stage/approved-nine-cinematic.js",
+      "src/melee/stage/stage.js",
+      "src/melee/ui/ApprovedNineCinematic.jsx",
+      "src/melee/ui/App.jsx"
+    ],
+    "artworkLimit": "Approved cells are composited full scenes, not registered transparent weapon sprites; blade/arrow positions baked into them must not be represented as live socket-exact physical VFX."
+  },
+  "qualityStatus": {
+    "engineEventSync": "UNDER_AUTOMATED_TEST",
+    "atlasPixelIdentity": "PASS_LOCAL_16_OF_16",
+    "integratedBrowserVideo": "NOT_VERIFIED",
+    "bodyNineSocketOverlay": "NOT_VERIFIED",
+    "seamlessDynamicIntermediateFrames": "NOT_IMPLEMENTED",
+    "masterQualityApproval": "HOLD"
+  }
+}

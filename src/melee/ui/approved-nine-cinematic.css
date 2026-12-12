@@ -1,0 +1,55 @@
+/* Restricted to the hero nine-zone QA fight, not the full melee game. */
+.melee-root.is-nine-review .melee-approved-nine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100%, calc(100dvh * 409 / 229));
+  aspect-ratio: 409 / 229;
+  max-height: 100%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+  will-change: background-position;
+}
+.melee-root.is-nine-review .melee-frame-wrap {
+  z-index: 2;
+}
+.melee-approved-nine-meter {
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 180px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: rgba(6, 12, 24, 0.72);
+  color: #f5e9dc;
+  font: 700 10px/1.25 'Noto Sans KR', sans-serif;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 2px #000;
+}
+.melee-approved-nine-pips {display:flex;gap:5px;align-items:center;}
+.melee-approved-nine-pips i {
+  width: 9px; height: 4px; border-radius: 2px;
+  background: #444f5d; border: 1px solid #687585;
+}
+.melee-approved-nine-pips i.caught {background: #ffd18a;border-color:#f5fff6;box-shadow:0 0 5px #e76a56;}
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  .melee-root.is-nine-review .melee-approved-nine {
+    top: calc(50% - 23px);
+    width: min(100%, calc((100dvh - 46px) * 409 / 229));
+    max-height: calc(100% - 46px);
+  }
+  .melee-approved-nine-meter {bottom:4%;transform:translateX(-50%) scale(.85);}
+}
+@media (prefers-reduced-motion: reduce) {
+  .melee-root.is-nine-review .melee-approved-nine { transition: none; }
+}

@@ -23,7 +23,8 @@ const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 
 const params = new URLSearchParams(window.location.search);
 const auto = params.get('autoplay') === '1';
-const reviewLength = EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
+const reviewLength = params.get('exchange') === '9' && params.get('fighter') === 'hero' ? 9
+  : EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
 const ashComparison = params.get('exchange') === 'ash';
 const requestedFight = params.get('fight');
 const requestedTechnique = params.get('technique');

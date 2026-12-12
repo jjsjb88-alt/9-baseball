@@ -8,6 +8,7 @@ export function defenseBeats(events, defense) {
   let streak = [];
   const flush = (followup = false) => {
     if (streak.length > 1) {
+      const allNine = streak.length === 9 && new Set(streak.map(({ shot }) => shot.zone)).size === 9;
       let intensity = 0;
       streak.forEach(({ shot, cards }, index) => {
         const previous = streak[index - 1];
@@ -24,7 +25,7 @@ export function defenseBeats(events, defense) {
         const rhythm = streak.length < 5 ? null
           : !more ? 'close' : count === Math.ceil(streak.length / 2) ? 'plant' : 'quick';
         beats.set(shot, {
-          count, more, rhythm, followup: !more && followup, linked, intensity,
+          count, more, rhythm, nineStep: allNine ? count : null, fullNine: !more && allNine, followup: !more && followup, linked, intensity,
           shape: (shared || trained || cards[0])?.shape ?? 'point',
         });
       });

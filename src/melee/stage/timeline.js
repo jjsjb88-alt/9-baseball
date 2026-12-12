@@ -79,6 +79,15 @@ function stageWard(cue, from, to, earliest, contact, beat, exchangeMoves) {
     cue(start, 'wardWeight', { dur: round(window), dx: columns * (1.4 + 0.7 * beat.intensity),
       rot: 0.022 * columns + 0.016 * drop, dip: (drop >= 0 ? 0.04 : 0.02) + 0.012 * beat.intensity });
   }
+  // When the nine real zone contacts are all covered, each change is a distinct
+  // authored body gesture. This weight shift ends at the true impact timestamp.
+  if (beat?.nineStep && window > 0.03) {
+    const turn = ((to % 3) - ((from ?? 4) % 3));
+    const height = Math.floor(to / 3);
+    cue(start, 'wardWeight', { dur: round(window), dx: turn * 1.8,
+      rot: (height === 0 ? -0.035 : height === 2 ? 0.05 : 0.02) + turn * 0.018,
+      dip: height === 2 ? 0.055 : height === 1 ? 0.025 : 0.008 });
+  }
   if (from == null) cue(start, 'pose', { actor: 'hero', pose: `hero-guard-${ROW[to]}` });
   route.forEach((zone, index) => {
     const previous = index === 0 ? from : route[index - 1];
@@ -106,7 +115,19 @@ function exchangeClash(cue, t, shot, beat) {
   cue(t, 'wardClash', {
     zone: shot.zone, precise: shot.precise, parry: shot.kind === 'parry', intensity, linked: beat.linked, rhythm: beat.rhythm,
   });
-  if (beat.rhythm === 'close') cue(t, 'label', { text: `연속 방어 ×${beat.count}`, tone: 'teal', at: 'hero', zone: shot.zone });
+  if (beat.nineStep && [3, 5, 7].includes(beat.nineStep)) {
+    // Deliberate three-act punctuation. No independent slash arc is drawn:
+    // the renderer continues to anchor its glow to the blade's contact pose.
+    cue(t, 'afterimage', { actor: 'hero', count: beat.nineStep === 5 ? 3 : 2 });
+    cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.nineStep === 7 });
+  }
+  if (beat.fullNine) {
+    // Earned by nine actual resolved catches at nine distinct zones; misses/cancels cannot trigger this.
+    cue(t, 'label', { text: '9존 완전 방어!', tone: 'teal', at: 'hero', zone: shot.zone });
+    cue(t, 'flash', { color: 0xc5fff5, alpha: 0.14, dur: 0.09 });
+  } else if (beat.rhythm === 'close') {
+    cue(t, 'label', { text: `연속 방어 ×${beat.count}`, tone: 'teal', at: 'hero', zone: shot.zone });
+  }
 }
 
 function groupedBrace(cue, t, zone, beat, next) {
