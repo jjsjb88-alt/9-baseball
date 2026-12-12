@@ -25,7 +25,7 @@ export function defenseBeats(events, defense) {
         const rhythm = streak.length < 5 ? null
           : !more ? 'close' : count === Math.ceil(streak.length / 2) ? 'plant' : 'quick';
         beats.set(shot, {
-          count, more, rhythm, fullNine: !more && allNine, followup: !more && followup, linked, intensity,
+          count, more, rhythm, nineStep: allNine ? count : null, fullNine: !more && allNine, followup: !more && followup, linked, intensity,
           shape: (shared || trained || cards[0])?.shape ?? 'point',
         });
       });
