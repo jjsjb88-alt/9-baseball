@@ -1,0 +1,48 @@
+{
+  "standard": "docs/melee/FINAL-DECK-ACTION-STANDARD.ko.md",
+  "version": "TEMPLATE_UNVERIFIED",
+  "commit_sha": null,
+  "real_game_capture": false,
+  "capture_uri": null,
+  "build_sha": null,
+  "fighter": "hero",
+  "seed": null,
+  "source_kind": "NOT_RUN",
+  "zone_id_convention": "engine_zero_based_0_to_8",
+  "expected_nine_zone_coverage": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "actual_contacts": [],
+  "deck_baseline_vs_final": null,
+  "comparison_15": {
+    "lone_chef": [],
+    "unrizen_x": []
+  },
+  "render_review": {
+    "normal_speed": "NOT_RUN",
+    "quarter_speed": "NOT_RUN",
+    "fx_disabled": "NOT_RUN",
+    "mobile_landscape": "NOT_RUN",
+    "human_art_approval": "NOT_REQUESTED"
+  },
+  "blocker_ids": [
+    1,
+    3,
+    4,
+    10,
+    12,
+    13,
+    15
+  ],
+  "technical_test_status": "NOT_RUN",
+  "release_status": "NOT_IMPLEMENTED",
+  "notes": "Template only. Populate from real engine trace and real gameplay video. Never mark masterpiece from this template."
+}
