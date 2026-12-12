@@ -106,7 +106,13 @@ function exchangeClash(cue, t, shot, beat) {
   cue(t, 'wardClash', {
     zone: shot.zone, precise: shot.precise, parry: shot.kind === 'parry', intensity, linked: beat.linked, rhythm: beat.rhythm,
   });
-  if (beat.rhythm === 'close') cue(t, 'label', { text: `연속 방어 ×${beat.count}`, tone: 'teal', at: 'hero', zone: shot.zone });
+  if (beat.fullNine) {
+    // Earned by nine actual resolved catches at nine distinct zones; misses/cancels cannot trigger this.
+    cue(t, 'label', { text: '9존 완전 방어!', tone: 'teal', at: 'hero', zone: shot.zone });
+    cue(t, 'flash', { color: 0xc5fff5, alpha: 0.14, dur: 0.09 });
+  } else if (beat.rhythm === 'close') {
+    cue(t, 'label', { text: `연속 방어 ×${beat.count}`, tone: 'teal', at: 'hero', zone: shot.zone });
+  }
 }
 
 function groupedBrace(cue, t, zone, beat, next) {
