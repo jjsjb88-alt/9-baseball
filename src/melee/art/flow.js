@@ -45,6 +45,12 @@ export function withFlowArt(art) {
       total: meta.msPerFrame / 1000,
     };
   };
+  // Flow drawings have no authored body sockets yet; aiming falls back to the
+  // ready stance sockets instead of crashing sheet-wide socket audits.
+  const readySockets = () => art.socketsStart('hero-ready');
+  const socketsAt = (row, i) => row === 'flow' ? readySockets() : art.socketsAt(row, i);
+  const socketsStart = (name) => /^hero-flow-\d+$/.test(name) ? readySockets() : art.socketsStart(name);
+  const socketsFor = (name) => /^hero-flow-\d+$/.test(name) ? readySockets() : art.socketsFor(name);
   const contactMarks = { ...art.contactMarks };
   for (const zone of meta.zones) contactMarks[flowPose(zone.frame)] = zone.contactCell160;
   return {
@@ -52,6 +58,7 @@ export function withFlowArt(art) {
     frames,
     clip,
     known: (name) => /^hero-flow-\d+$/.test(name) || art.known(name),
+    socketsAt, socketsStart, socketsFor,
     contactMarks,
     flowUrl: `data:image/webp;base64,${pack.b64.replace(/\s+/g, '')}`,
     flowDefense: {
