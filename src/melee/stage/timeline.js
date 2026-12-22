@@ -5,6 +5,7 @@ import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './contin
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
+import { applyMasterpieceFlow } from './masterpiece-flow.js';
 import { catches, defenseBeats } from './defense-flow.js';
 import { scoreGrowth, scoreTechnique } from './growth-flow.js';
 
@@ -219,7 +220,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, masterpieceFlow = null } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -704,6 +705,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (i >= 0) cues.splice(i, 1);
     }
   }
+  if (masterpieceFlow && !reducedMotion) applyMasterpieceFlow(cues, masterpieceFlow);
   if (showCards) {
     const contacts = cues.filter(c => c.type === 'contact');
     for (const c of cues.slice()) {

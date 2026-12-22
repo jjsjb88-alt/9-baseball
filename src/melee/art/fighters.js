@@ -6,6 +6,7 @@ import { withStrikes } from './strikes.js';
 import { withTravel } from './travel.js';
 import { registerResponses } from './responses.js';
 import { livFighter } from './liv.js';
+import { withFlowArt } from './flow.js';
 import { withDoctrineArt } from './doctrines.js';
 import { wardPose } from './wards.js';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
@@ -112,6 +113,6 @@ function withStance(art) {
 }
 
 export const FIGHTER_ART = {
-  hero: withStrikes(withTravel(withSwordDefense(withDoctrineArt(HERO)))),
-  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withStrikes(withTravel(withDoctrineArt(withStance(fighter(id)))))])),
+  hero: withFlowArt(withStrikes(withTravel(withSwordDefense(withDoctrineArt(HERO))))),
+  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, id === 'liv' ? withFlowArt(withStrikes(withTravel(withDoctrineArt(withStance(fighter(id)))))) : withStrikes(withTravel(withDoctrineArt(withStance(fighter(id)))))])),
 };

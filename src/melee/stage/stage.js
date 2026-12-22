@@ -201,8 +201,9 @@ export class Actor {
     this.art = art;
     this.textures = new Map();
     this.whites = new Map();
+    this.frameMeta = new Map(art.frames.map((f) => [f.key, f]));
     for (const f of art.frames) {
-      const rect = new Rectangle(f.x, f.y, CELL, CELL);
+      const rect = new Rectangle(f.x, f.y, f.cell ?? CELL, f.cell ?? CELL);
       const [colorLayer, whiteLayer] = extra[f.sheet] ?? [base, white];
       this.textures.set(f.key, new Texture({ source: colorLayer.source, frame: rect }));
       this.whites.set(f.key, new Texture({ source: whiteLayer.source, frame: rect }));
@@ -257,6 +258,12 @@ export class Actor {
 
   show(key) {
     if (!key) return;
+    const meta = this.frameMeta?.get(key);
+    const cell = meta?.cell ?? CELL;
+    const pivot = meta?.pivot ?? PIVOT;
+    this.sprite.anchor.set(pivot[0] / cell, pivot[1] / cell);
+    this.white.anchor.copyFrom(this.sprite.anchor);
+    if (this.rim) this.rim.anchor.copyFrom(this.sprite.anchor);
     this.sprite.texture = this.textures.get(key);
     this.white.texture = this.whites.get(key);
     if (this.rim) this.rim.texture = this.white.texture;
@@ -525,7 +532,7 @@ export class MeleeStage {
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
     // rain and lightning follow the painted sky: only the gate storms, only the gate and escarpment rain
     this.weather = weatherFor(backdropKey);
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, flowTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -538,9 +545,10 @@ export class MeleeStage {
       this.heroArt.readyUrl && Assets.load(this.heroArt.readyUrl),
       this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
       this.heroArt.strikeUrl && Assets.load(this.heroArt.strikeUrl),
+      this.heroArt.flowUrl && Assets.load(this.heroArt.flowUrl),
       ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, flowTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -583,7 +591,7 @@ export class MeleeStage {
     this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex, flow: flowTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -709,6 +717,8 @@ export class MeleeStage {
   // Pixi Assets can return the same source to another fight. Keep the
   // coloured copy local to this stage, with the original frame coordinates.
   fighterTexture(tex, sheet) {
+    // The flow atlases already carry the approved shared-palette grade.
+    if (sheet === 'flow') return tex;
     const { id, frames } = this.heroArt;
     if (!hasFighterPalette(id)) return tex;
     // The turn and step sheets are shared, one horizontal strip per fighter.

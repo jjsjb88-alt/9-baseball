@@ -25,7 +25,7 @@ it.each(Object.keys(FIGHTER_ART))('%s keeps the same art through the gate, defen
   expect(a.url).toContain('/repertoire/');
   expect(a.cells).toHaveLength(48);
   expect(a.clip('hero-rise').frames.map(f => f.i)).toEqual(a.clip('hero-down').frames.map(f => f.i).reverse());
-  expect(a.frames.every(f => Number.isInteger(f.slot) || ['travel', 'strike', 'ready', 'form'].includes(f.sheet))).toBe(true);
+  expect(a.frames.every(f => Number.isInteger(f.slot) || ['travel', 'strike', 'ready', 'form', 'flow'].includes(f.sheet))).toBe(true);
   a.cells.forEach((c, i) => {
     expect(new Set(c.sockets.map(String)).size).toBe(9);
     expect([...c.sockets, ...c.edges, c.sole].every(p => painted(i, p)), id + '/' + i).toBe(true);
