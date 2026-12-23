@@ -138,7 +138,7 @@ export function battleArt(art) {
   const cells = registers[file(id) + '.json'];
   const book = new Map();
   const frames = art.frames.map(f => {
-    if (['ready', 'travel', 'strike', 'form'].includes(f.sheet)) return f;
+    if (['ready', 'travel', 'strike', 'form', 'flow'].includes(f.sheet)) return f;
     const [row, index] = f.key.split(':');
     const slot = pick(id, row, Number(index));
     const cell = cells[slot];
@@ -206,13 +206,16 @@ export function battleArt(art) {
   drawings.forEach(({ name, slot }, i) => single('direct-cut', i, name, slot));
   const templates = art.socketsStart('hero-ready');
   const zones = new Map(cells.map(c => [c, c.sockets.map(([x, y], n) => ({ ...templates[n], x, y }))]));
-  const socketsAt = (row, i) => zones.get(cellAt(row, i)) ?? art.socketsAt(row, i);
+  const socketsAt = (row, i) => zones.get(cellAt(row, i))
+    ?? (art.data.sockets[row]?.[i] ? art.socketsAt(row, i) : templates);
   function frame(name, start = false) {
     const clip = returnNames.has(name) ? clips.get(name) : art.clip(name);
     return [clip.row, clip.frames[start || clip.loop ? 0 : clip.frames.length - 1].i];
   }
   const marks = { ...art.posesByName };
-  const contactMarks = {}, bladeTips = {}, doctrineContacts = {};
+  const contactMarks = Object.fromEntries(Object.entries(art.contactMarks ?? {})
+    .filter(([name]) => name.startsWith('hero-flow-')));
+  const bladeTips = {}, doctrineContacts = {};
   if (exit) {
     masteryMotion[exit.kind].settle.forEach((name, i) => {
       const slot = exit.slots[i], cell = cells[slot];

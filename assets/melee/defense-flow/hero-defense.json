@@ -1,0 +1,178 @@
+{
+ "character": "hero",
+ "atlas": "hero-defense.webp",
+ "cell": 192,
+ "cols": 8,
+ "rows": 13,
+ "frames": 101,
+ "pivot": [
+  96,
+  160
+ ],
+ "baseline": 160,
+ "fps": 8,
+ "msPerFrame": 125,
+ "loopWindowSec": [
+  0.2,
+  11.7
+ ],
+ "paletteColors": 48,
+ "atlasBytes": 192502,
+ "effects": {
+  "trail": "red",
+  "tier": "v1-polished",
+  "trailFade": "alpha-ramp",
+  "spark": "contact-frame-only",
+  "afterimageAlpha": {
+   "approach": [
+    58,
+    30
+   ],
+   "block": [
+    66,
+    34
+   ]
+  },
+  "dust": 8,
+  "speedLines": 7,
+  "finalBlock": {
+   "sparkRadiusScale": 1.18,
+   "holdMs": 30
+  }
+ },
+ "validation": {
+  "contactOnWeapon": "9/9",
+  "edgeTouch192": 0,
+  "sourceFramesChecked": 144,
+  "residueComponentsRemoved": 337
+ },
+ "zones": [
+  {
+   "zone": 0,
+   "t": 5.5,
+   "frame": 44,
+   "contact": [
+    98,
+    55
+   ],
+   "contactCell160": [
+    82,
+    39
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 1,
+   "t": 4.5,
+   "frame": 35,
+   "contact": [
+    128,
+    57
+   ],
+   "contactCell160": [
+    112,
+    41
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 2,
+   "t": 10.0,
+   "frame": 86,
+   "contact": [
+    120,
+    63
+   ],
+   "contactCell160": [
+    104,
+    47
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 3,
+   "t": 6.0,
+   "frame": 49,
+   "contact": [
+    98,
+    82
+   ],
+   "contactCell160": [
+    82,
+    66
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 4,
+   "t": 6.5,
+   "frame": 54,
+   "contact": [
+    108,
+    78
+   ],
+   "contactCell160": [
+    92,
+    62
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 5,
+   "t": 9.5,
+   "frame": 81,
+   "contact": [
+    97,
+    71
+   ],
+   "contactCell160": [
+    81,
+    55
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 6,
+   "t": 8.0,
+   "frame": 67,
+   "contact": [
+    84,
+    141
+   ],
+   "contactCell160": [
+    68,
+    125
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 7,
+   "t": 9.0,
+   "frame": 76,
+   "contact": [
+    92,
+    146
+   ],
+   "contactCell160": [
+    76,
+    130
+   ],
+   "contactAlpha": 255
+  },
+  {
+   "zone": 8,
+   "t": 11.0,
+   "frame": 95,
+   "contact": [
+    118,
+    150
+   ],
+   "contactCell160": [
+    102,
+    134
+   ],
+   "contactAlpha": 255
+  }
+ ],
+ "note": "전 프레임 동일 배율(SW176)·동일 오프셋(OX8,OY5), 프레임별 정규화 없음. 전진 재생 전용. 원본 2.92~3.08초(프레임35~37)는 검 끝이 원본 오른쪽 가장자리에 닿음(192셀 가장자리 접촉은 0)."
+}

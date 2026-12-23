@@ -520,6 +520,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
+      // Preview flag only: ?defenseFlow=1. Trigger/tier rules are undecided,
+      // so ordinary play never supplies flowDefense and stays unchanged.
+      dynamicDefenseFlow: params.get('defenseFlow') === '1'
+        ? stageRef.current?.heroArt?.flowDefense ?? null : null,
     });
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     setFatigue(null);
